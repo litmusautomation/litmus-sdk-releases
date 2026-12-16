@@ -1,6 +1,6 @@
 # Welcome to the Litmus SDK!
 
-Python SDK for interfacing with [Litmus Edge](https://litmus.io) and [Litmus Edge Manager](https://litmus.io) APIs.
+Python SDK for interfacing with [Litmus Edge](https://litmus.io), [Litmus Edge Manager](https://litmus.io), [Litmus Unify](https://litmus.io) and [Litmus Data Catalog](https://litmus.io) APIs.
 
 - See the [documentation](https://docs.litmus.io/sdk) for detailed usage guides and examples.
 
@@ -16,9 +16,10 @@ Python **3.12 or newer** is required.
 
 | Product | Python SDK (`litmussdk`) | CLI (`litmus-cli`, from `cli-v1.0.0`) |
 |---------|--------------------------|---------------------------------------|
-| Litmus Edge | `4.0.x` (LTS), default and actively tested; `3.16.x` and `3.11.x` best-effort | `4.4.x` (LTS); `4.0.x` best-effort |
+| Litmus Edge | `4.4.x` (LTS), default and actively tested; `4.0.x` (previous LTS), `3.16.x` and `3.11.x` best-effort | `4.4.x` (LTS); `4.0.x` best-effort |
 | Litmus Edge Manager | Supported, version not pinned | `3.0.x` (LTS); `2.31.x` best-effort |
 | Litmus Unify | Supported, version not pinned | `2.0.x` |
+| Litmus Data Catalog | `1.3.x` and its Catalog Agent, in releases after `2.8.1` | `1.3.x`, from `cli-v1.1.0` |
 
 Best-effort means not actively tested: functions added in the newer release are not available on the older one.
 
@@ -59,7 +60,7 @@ All runtime dependencies are bundled — no extra installs needed.
 
 ## CLI
 
-`litmus-cli` exposes every SDK function (about 1,250) from the shell without writing code. Useful for AI agents, CI pipelines, and interactive exploration. It is a standalone binary, not installed with this package, and is released here under `cli-v*` tags (latest: `cli-v1.0.0`).
+`litmus-cli` exposes every SDK function (about 1,500) from the shell without writing code. Useful for AI agents, CI pipelines, and interactive exploration. It is a standalone binary, not installed with this package, and is released here under `cli-v*` tags (latest: `cli-v1.1.0`).
 
 Supported product versions are in the [table above](#supported-versions). From `cli-v1.0.0` on, `run` paths and `--args` names stay stable within 1.x, so scripts written against one 1.x release keep working.
 
@@ -76,7 +77,7 @@ litmus-cli update
 ```bash
 # List all available packages and functions
 litmus-cli list
-litmus-cli list le.devicehub
+litmus-cli list litmus-edge.devicehub
 
 # Configure a connection (stored in ~/.litmus/default.json)
 litmus-cli config set \
@@ -85,9 +86,11 @@ litmus-cli config set \
   --EDGE_API_CLIENT_SECRET <client-secret>
 
 # Call any SDK function
-litmus-cli run le.devicehub.ListDevices
-litmus-cli run lem.ListIncidents --args '{"projectID": "my-project"}'
+litmus-cli run litmus-edge.devicehub.ListDevices
+litmus-cli run litmus-edge-manager.ListIncidents --args '{"projectID": "my-project"}'
 ```
+
+From `cli-v1.1.0`, `list`, `--help` and completion print full product names (`litmus-edge`, `litmus-edge-manager`, `litmus-unify`, `litmus-data-catalog`). The short names `le`, `lem`, `unify` and `ldc` are still accepted everywhere, so existing scripts keep working; a script that parses `list` output must expect the full names.
 
 Run `litmus-cli -h` for full usage and connection options. See the **[CLI guide](https://api.litmus.io/cli.md)** for details. If you scripted the older pip-installed CLI, the [migration table](https://api.litmus.io/sdk-agents.md) lists what changed (the command name, function paths, and JSON argument keys).
 
@@ -154,6 +157,10 @@ all_devices = devices.list_devices(conn)
 | `EDGE_MANAGER_PROJECT_ID` | LEM only | Project ID of the target device in LEM |
 | `EDGE_MANAGER_DEVICE_ID` | LEM only | Device ID of the target device in LEM |
 | `USE_LEM_BRIDGE` | No | Set to `true` to connect via LEM bridge (default: `false`) |
+| `CATALOG_URL` | Data Catalog only | URL of the Litmus Data Catalog |
+| `CATALOG_TOKEN` | Data Catalog only | Personal access token (Settings -> Access Tokens) |
+| `CATALOG_AGENT_URL` | Catalog Agent only | URL of the Catalog Agent |
+| `CATALOG_AGENT_USERNAME` / `CATALOG_AGENT_PASSWORD` | Catalog Agent only | Catalog Agent sign-in |
 
 ---
 
@@ -169,8 +176,11 @@ all_devices = devices.list_devices(conn)
 | Marketplace | Container images, registries, running apps |
 | OPC UA | Users, hierarchy, security modes and policies |
 | System | Users, tokens, network, LDAP, certs, events, external storage |
+| DataHub Data Plane | Live tag values and writes (NATS), historical values (InfluxDB) |
 | AirGap Templates | Programmatic builder for air-gap deployment configs |
 | Litmus Edge Manager | Device lifecycle, applications, alerts, certificates |
+| Litmus Unify | Namespace, integrations, MQTT broker configuration |
+| Litmus Data Catalog | Search, lineage, glossary, governance, knowledge graph, data sources, Catalog Agent |
 
 ---
 
